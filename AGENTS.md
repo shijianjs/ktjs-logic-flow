@@ -611,9 +611,9 @@ klibs.io 从 Maven Central 与 GitHub 自动抓取，无需提交元数据文件
 ### LogicFlow 自带的 CSS 必须重挂进 shadow 树
 
 `index.html` 链接 `lf/index.css`（`logicFlowStyles` 任务从 `@logicflow/core/dist` 拷进 resources），
-但画布在这个页面的 shadow 树里，document 的样式**进不了 shadow**：节点没有描边、网格不出现，
-而且**不报任何错误**。页面用 `DemoPage.addLinkedSheet("lf/index.css")` 读链接表的 CSS 规则文本、
-重新填进一份 `CSSStyleSheet` 交给页面 adopt，样式就位。
+但画布在这个页面的 shadow 树里，document 的样式**进不了 shadow**：节点没有描边、网格不出现，而且
+**不报任何错误**。页面用 `DemoPage.addLinkedSheet("lf/index.css")` 按 href 找到那张表、把它的绝对
+URL 再 `<link>` 进 shadow 树，样式就位 —— 相对 `url()` 与 `@import` 都由浏览器按该 URL 解析。
 
 同一招适用后面几个「自带 CSS」的库（gridstack / fullcalendar / aggrid / vtable）。判断顺序：
 先看手里有没有现成封装，没有就用 `addLinkedSheet`，不要去抄它的 CSS 片段。
