@@ -12,7 +12,7 @@ import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.Blocks.anchor
 import io.github.shijianjs.ktjs.demo.page.Blocks.codeText
 import io.github.shijianjs.ktjs.demo.page.Blocks.paragraph
-import io.github.shijianjs.ktjs.demo.page.Blocks.row
+import io.github.shijianjs.ktjs.demo.page.Row
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
@@ -41,7 +41,7 @@ internal class OverviewPage : DemoPage() {
         texts.bind(data.heading, { it.dataHeading })
         data.body.append(
             texts.bind(paragraph(), { it.dataBody }),
-            row(codeText("graphConfigData { nodes = arrayOf(nodeConfig { … }); edges = arrayOf(edgeConfig { … }) }")),
+            Row.NAME { add(codeText("graphConfigData { nodes = arrayOf(nodeConfig { … }); edges = arrayOf(edgeConfig { … }) }")) },
         )
 
         val next = SectionBlock.NAME { show() }
