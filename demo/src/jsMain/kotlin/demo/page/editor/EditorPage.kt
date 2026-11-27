@@ -18,8 +18,8 @@ import io.github.shijianjs.ktjs.logicflow.core.gridConfig
 import io.github.shijianjs.ktjs.logicflow.core.logicFlowOptions
 import io.github.shijianjs.ktjs.logicflow.core.nodeConfig
 import io.github.shijianjs.ktjs.logicflow.createLogicFlow
+import io.github.shijianjs.ktjs.vaadin.VaadinTagName
 import io.github.shijianjs.ktjs.vaadin.button.ButtonElement
-import io.github.shijianjs.ktjs.vaadin.button.createButton
 import kotlin.js.JsAny
 import web.animations.requestAnimationFrame
 import web.cssom.FontFamily
@@ -66,7 +66,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        createButton { setAttribute("data-action", action.id) }
+        VaadinTagName.button { setAttribute("data-action", action.id) }
     }
 
     init {
