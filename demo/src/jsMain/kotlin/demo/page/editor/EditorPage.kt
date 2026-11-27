@@ -47,15 +47,15 @@ internal class EditorPage : DemoPage() {
     private var added = 0
 
     private val canvas: HTMLElement = HtmlTagName.div {
-        setAttribute("data-canvas", "")
+        dataset["canvas"] = ""
         inlineStyle.minHeight = 460.px
     }
 
     /** Word counts, zoom and last event: one line under the toolbar, marked for the e2e suite. */
-    private val status: HTMLElement = HtmlTagName.p { setAttribute("data-status", "") }
+    private val status: HTMLElement = HtmlTagName.p { dataset["status"] = "" }
 
     private val json: HTMLElement = HtmlTagName.pre {
-        setAttribute("data-json", "")
+        dataset["json"] = ""
         inlineStyle.apply {
             margin = Margin(0.px, 0.px)
             fontFamily = FontFamily.monospace
@@ -66,7 +66,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { setAttribute("data-action", action.id) }
+        VaadinTagName.button { dataset["action"] = action.id }
     }
 
     init {
@@ -130,7 +130,7 @@ internal class EditorPage : DemoPage() {
         editor = created
 
         created.on(LogicFlowEvents.NodeClick) { event ->
-            status.setAttribute("data-event", event.data?.let { stringify(it).take(60) } ?: editorTexts.current.noEvent)
+            status.dataset["event"] = event.data?.let { stringify(it).take(60) } ?: editorTexts.current.noEvent
             refresh(created)
         }
         created.on(LogicFlowEvents.EdgeAdd) { refresh(created) }
@@ -147,8 +147,8 @@ internal class EditorPage : DemoPage() {
         val scale = editor.getTransform().SCALE_X
         status.textContent = "${editorTexts.current.counts}: ${data.nodes.size} / ${data.edges.size}" +
             " · ${editorTexts.current.zoom}: ${(scale * 100).toInt()}%"
-        status.setAttribute("data-nodes", "${data.nodes.size}")
-        status.setAttribute("data-edges", "${data.edges.size}")
+        status.dataset["nodes"] = "${data.nodes.size}"
+        status.dataset["edges"] = "${data.edges.size}"
     }
 
     /** Adds one node to the right of the sample graph; the id is unique per click. */
@@ -171,7 +171,7 @@ internal class EditorPage : DemoPage() {
         val selected = editor.getSelectElements()
         selected.nodes.forEach { editor.deleteNode(it.id) }
         selected.edges.forEach { editor.deleteEdge(it.id) }
-        status.setAttribute("data-select", "${selected.nodes.size}")
+        status.dataset["select"] = "${selected.nodes.size}"
         refresh(editor)
     }
 
