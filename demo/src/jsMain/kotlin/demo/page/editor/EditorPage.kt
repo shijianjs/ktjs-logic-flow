@@ -4,6 +4,9 @@ import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
+import io.github.shijianjs.ktjs.demo.marker.dataActionAttr
+import io.github.shijianjs.ktjs.demo.marker.dataCanvasAttr
+import io.github.shijianjs.ktjs.demo.marker.dataStatusAttr
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.i18n.Langs
@@ -30,6 +33,11 @@ import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HTMLElement
 import web.html.HtmlTagName
+import demo.dataEdgesAttr
+import demo.dataEventAttr
+import demo.dataJsonAttr
+import demo.dataNodesAttr
+import demo.dataSelectAttr
 
 /**
  * The editor page: a toolbar, the canvas, the document read back as HTML — here, the graph as JSON.
@@ -47,15 +55,15 @@ internal class EditorPage : DemoPage() {
     private var added = 0
 
     private val canvas: HTMLElement = HtmlTagName.div {
-        dataset["canvas"] = ""
+        dataCanvasAttr.value = true
         inlineStyle.minHeight = 460.px
     }
 
     /** Word counts, zoom and last event: one line under the toolbar, marked for the e2e suite. */
-    private val status: HTMLElement = HtmlTagName.p { dataset["status"] = "" }
+    private val status: HTMLElement = HtmlTagName.p { dataStatusAttr.value = true }
 
     private val json: HTMLElement = HtmlTagName.pre {
-        dataset["json"] = ""
+        dataJsonAttr.value = true
         inlineStyle.apply {
             margin = Margin(0.px, 0.px)
             fontFamily = FontFamily.monospace
@@ -66,7 +74,7 @@ internal class EditorPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { dataset["action"] = action.id }
+        VaadinTagName.button { dataActionAttr.value = action.id }
     }
 
     init {
@@ -130,7 +138,7 @@ internal class EditorPage : DemoPage() {
         editor = created
 
         created.on(LogicFlowEvents.NodeClick) { event ->
-            status.dataset["event"] = event.data?.let { stringify(it).take(60) } ?: editorTexts.current.noEvent
+            status.dataEventAttr.value = event.data?.let { stringify(it).take(60) } ?: editorTexts.current.noEvent
             refresh(created)
         }
         created.on(LogicFlowEvents.EdgeAdd) { refresh(created) }
@@ -147,8 +155,8 @@ internal class EditorPage : DemoPage() {
         val scale = editor.getTransform().SCALE_X
         status.textContent = "${editorTexts.current.counts}: ${data.nodes.size} / ${data.edges.size}" +
             " · ${editorTexts.current.zoom}: ${(scale * 100).toInt()}%"
-        status.dataset["nodes"] = "${data.nodes.size}"
-        status.dataset["edges"] = "${data.edges.size}"
+        status.dataNodesAttr.value = data.nodes.size
+        status.dataEdgesAttr.value = data.edges.size
     }
 
     /** Adds one node to the right of the sample graph; the id is unique per click. */
@@ -171,7 +179,7 @@ internal class EditorPage : DemoPage() {
         val selected = editor.getSelectElements()
         selected.nodes.forEach { editor.deleteNode(it.id) }
         selected.edges.forEach { editor.deleteEdge(it.id) }
-        status.dataset["select"] = "${selected.nodes.size}"
+        status.dataSelectAttr.value = selected.nodes.size
         refresh(editor)
     }
 
