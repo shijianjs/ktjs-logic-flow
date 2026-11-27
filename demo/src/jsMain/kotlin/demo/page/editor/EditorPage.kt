@@ -1,18 +1,15 @@
 package demo.page.editor
 
 import io.github.shijianjs.ktjs.demo.page.DemoPage
-import io.github.shijianjs.ktjs.demo.i18n.Binder
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.Langs
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.dom.element.inlineStyle
 import io.github.shijianjs.ktjs.dom.element.invoke
+import io.github.shijianjs.ktjs.dom.i18n.Langs
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.logicflow.LogicFlow
-import io.github.shijianjs.ktjs.logicflow.createLogicFlow
 import io.github.shijianjs.ktjs.logicflow.core.LogicFlowEvents
 import io.github.shijianjs.ktjs.logicflow.core.LogicFlowGrid
 import io.github.shijianjs.ktjs.logicflow.core.edgeConfig
@@ -20,6 +17,7 @@ import io.github.shijianjs.ktjs.logicflow.core.graphConfigData
 import io.github.shijianjs.ktjs.logicflow.core.gridConfig
 import io.github.shijianjs.ktjs.logicflow.core.logicFlowOptions
 import io.github.shijianjs.ktjs.logicflow.core.nodeConfig
+import io.github.shijianjs.ktjs.logicflow.createLogicFlow
 import io.github.shijianjs.ktjs.vaadin.button.ButtonElement
 import io.github.shijianjs.ktjs.vaadin.button.createButton
 import kotlin.js.JsAny
@@ -42,11 +40,7 @@ import web.html.HtmlTagName
  */
 internal class EditorPage : DemoPage() {
 
-    private val texts = Binder(editorTexts)
-
     /** The strings the readouts and the sample graph use; kept in step with the switch. */
-    private var current: EditorTexts = editorEnglish
-
     private var editor: LogicFlow? = null
 
     /** Counts the nodes the toolbar added, so a click is visible even when the canvas looks alike. */
@@ -79,8 +73,8 @@ internal class EditorPage : DemoPage() {
         addLinkedSheet("lf/index.css")
 
         val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.canvasHeading })
-        texts.bind(section.hint, { it.hint })
+        editorTexts.bind(section.heading) { textContent = it.canvasHeading }
+        editorTexts.bind(section.hint) { textContent = it.hint }
         section.body.append(
             Grid.NAME { show(150); add(*buttons.toTypedArray()) },
             status,
@@ -88,11 +82,11 @@ internal class EditorPage : DemoPage() {
         )
 
         val output = SectionBlock.NAME { show() }
-        texts.bind(output.heading, { it.jsonHeading })
+        editorTexts.bind(output.heading) { textContent = it.jsonHeading }
         output.body.append(ExampleBox.NAME { add(json) })
 
         body.append(section.root, output.root)
-        json.textContent = current.emptyJson
+        json.textContent = editorTexts.current.emptyJson
 
         buttons.forEachIndexed { index, button ->
             val action = ACTIONS[index]
@@ -103,6 +97,16 @@ internal class EditorPage : DemoPage() {
         }
 
         createOnceMounted()
+        editorTexts {
+            val copy = it
+            setTitle(copy.title)
+            setSummary(copy.summary)
+            buttons.forEachIndexed { index, button ->
+                button.textContent = copy.labels.getOrElse(index) { "" }
+            }
+            json.textContent = copy.emptyJson
+            editor?.let { refresh(it) }
+        }
     }
 
     /** Creates the editor as soon as the canvas is in the document. */
@@ -126,14 +130,14 @@ internal class EditorPage : DemoPage() {
         editor = created
 
         created.on(LogicFlowEvents.NodeClick) { event ->
-            status.setAttribute("data-event", event.data?.let { stringify(it).take(60) } ?: current.noEvent)
+            status.setAttribute("data-event", event.data?.let { stringify(it).take(60) } ?: editorTexts.current.noEvent)
             refresh(created)
         }
         created.on(LogicFlowEvents.EdgeAdd) { refresh(created) }
         created.on(LogicFlowEvents.NodeAdd) { refresh(created) }
         created.on(LogicFlowEvents.GraphRendered) { refresh(created) }
 
-        created.render(sample(current))
+        created.render(sample(editorTexts.current))
         refresh(created)
     }
 
@@ -141,8 +145,8 @@ internal class EditorPage : DemoPage() {
     fun refresh(editor: LogicFlow) {
         val data = editor.getGraphRawData()
         val scale = editor.getTransform().SCALE_X
-        status.textContent = "${current.counts}: ${data.nodes.size} / ${data.edges.size}" +
-            " · ${current.zoom}: ${(scale * 100).toInt()}%"
+        status.textContent = "${editorTexts.current.counts}: ${data.nodes.size} / ${data.edges.size}" +
+            " · ${editorTexts.current.zoom}: ${(scale * 100).toInt()}%"
         status.setAttribute("data-nodes", "${data.nodes.size}")
         status.setAttribute("data-edges", "${data.edges.size}")
     }
@@ -176,20 +180,9 @@ internal class EditorPage : DemoPage() {
         json.textContent = stringify(editor.getGraphRawData())
     }
 
-    override fun applyTranslation(lang: Lang) {
-        current = editorTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        texts.apply(lang)
-        buttons.forEachIndexed { index, button ->
-            button.textContent = current.labels.getOrElse(index) { "" }
-        }
-        json.textContent = current.emptyJson
-        editor?.let { refresh(it) }
-    }
-
     companion object : EditorPageDefaultReference() {
         private val editorEnglish: EditorTexts = EditorTexts(
+            i18nLang = Langs.EN,
             title = "Editor",
             summary = "The real LogicFlow engine with typed options and typed graph data: drag the nodes " +
                 "around, connect them from an anchor, then export the graph as JSON.",
@@ -206,6 +199,7 @@ internal class EditorPage : DemoPage() {
             sampleTexts = listOf("Order received", "Check stock", "In stock?", "Done"),
         )
         private val editorChinese: EditorTexts = EditorTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "编辑器",
             summary = "真实 LogicFlow 引擎，选项与图数据都有类型：拖动节点、从锚点连出线，最后把图导出成 JSON。",
             canvasHeading = "画布",
@@ -220,10 +214,7 @@ internal class EditorPage : DemoPage() {
             noEvent = "暂无",
             sampleTexts = listOf("收到订单", "检查库存", "有库存吗", "完成"),
         )
-        private val editorTexts: Translations<EditorTexts> = texts(
-            Langs.EN to editorEnglish,
-            Langs.ZH_HANS to editorChinese,
-        )
+        private val editorTexts: Translations<EditorTexts> = Translations(editorEnglish, editorChinese)
         private val ACTIONS: List<Action> = listOf(
             Action("add") { page, editor -> page.addNode(editor) },
             Action("delete") { page, editor -> page.deleteSelected(editor) },

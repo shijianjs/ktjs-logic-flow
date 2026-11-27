@@ -1,10 +1,12 @@
 package demo.page.editor
 
-import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.dom.element.invoke
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Localized
 
 /** Every string this page shows, in one language. */
 internal class EditorTexts(
+    override val i18nLang: Lang,
     val title: String,
     val summary: String,
     val canvasHeading: String,
@@ -21,4 +23,4 @@ internal class EditorTexts(
     val noEvent: String,
     /** The node texts of the sample graph. */
     val sampleTexts: List<String>,
-)
+) : Localized
