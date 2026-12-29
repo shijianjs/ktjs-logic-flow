@@ -28,6 +28,8 @@ import web.animations.requestAnimationFrame
 import web.cssom.FontFamily
 import web.cssom.Margin
 import web.cssom.WhiteSpace
+import web.cssom.monospace
+import web.cssom.preWrap
 import web.cssom.px
 import web.dom.clickEvent
 import web.events.addHandler
