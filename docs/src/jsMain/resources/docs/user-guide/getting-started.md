@@ -1,11 +1,11 @@
 ---
 sidebar_position: 2
-title: 快速开始
+title: Getting started
 ---
 
-# 快速开始
+# Getting started
 
-## 依赖
+## Dependency
 
 ```kotlin
 kotlin {
@@ -16,18 +16,19 @@ kotlin {
     sourceSets {
         jsMain.dependencies {
             implementation("io.github.shijianjs:ktjs-logic-flow:2.2.5-kt.1")
-            // `kotlin-browser` 的 `web.*` 类型出现在公开 API 里，所以消费方要能编译到它们。
-            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.11.2")
+            // The public API exposes `kotlin-browser`'s `web.*` types, so a consumer must be able to
+            // compile against them.
+            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.12.5")
         }
     }
 }
 ```
 
-要求 Kotlin 2.5.0 或更新版本；wrapper 输出 ESM，`es2020` 目标。
+Kotlin 2.5.0 or newer; the module emits ESM and targets `es2020`.
 
-## 注册插件
+## Register the plugins
 
-LogicFlow 把可选集成叫 *插件*，它们通过 `plugins` 选项传入，而不是靠 import：
+LogicFlow calls its optional integrations *plugins*, and they arrive through the `plugins` option rather than through imports:
 
 ```kotlin
 val lf = createLogicFlow(logicFlowOptions {
@@ -37,14 +38,15 @@ val lf = createLogicFlow(logicFlowOptions {
 })
 ```
 
-核心包只有一个 import：`@logicflow/core`，wrapper 已绑定好：
+The core package is one import, `@logicflow/core`, and the wrapper binds it once:
 
 ```kotlin
 import io.github.shijianjs.ktjs.logicflow.createLogicFlow
 ```
 
-插件本身（`@logicflow/extension`）不在本仓库范围内，因此 `plugins` 与 `pluginsOptions` 声明为
-`JsAny`：把从扩展包里导入的构造函数或定义原样传进来即可。
+The plugins themselves (`@logicflow/extension`) are not part of this repository, so `plugins` and
+`pluginsOptions` are declared as `JsAny`: pass the constructor or definition you imported from
+the extension package, unchanged.
 
 ```mermaid
 flowchart LR
@@ -54,7 +56,7 @@ flowchart LR
     LF --> RD["render(graphConfigData { nodes; edges })"]
 ```
 
-## 第一个调用
+## First call
 
 ```kotlin
 import io.github.shijianjs.ktjs.logicflow.core.LogicFlowEvents
@@ -73,12 +75,12 @@ fun mount(host: web.html.HTMLElement) {
         edgeType = "polyline"
     })
 
-    lf.on(LogicFlowEvents.NodeAdd) { event -> println("已新增：${'$'}{event.type}") }
+    lf.on(LogicFlowEvents.NodeAdd) { event -> println("added: ${'$'}{event.type}") }
 
     lf.render(graphConfigData {
         nodes = arrayOf(
-            nodeConfig { id = "n1"; type = "rect"; x = 120.0; y = 80.0; text = "开始" },
-            nodeConfig { id = "n2"; type = "circle"; x = 320.0; y = 80.0; text = "结束" },
+            nodeConfig { id = "n1"; type = "rect"; x = 120.0; y = 80.0; text = "Start" },
+            nodeConfig { id = "n2"; type = "circle"; x = 320.0; y = 80.0; text = "End" },
         )
         edges = arrayOf(
             edgeConfig { id = "e1"; type = "polyline"; sourceNodeId = "n1"; targetNodeId = "n2" },
@@ -87,13 +89,8 @@ fun mount(host: web.html.HTMLElement) {
 }
 ```
 
-页面必须加载库自带的样式（`@logicflow/core/dist/index.css`），否则画布没有颜色、文本编辑器也会失去布局。
+The page needs the library's stylesheet (`@logicflow/core/dist/index.css`), or the canvas draws
+without colours and the text editor loses its layout.
 
-## 构建与测试
-
-```bash
-./gradlew build                     # 编译、Detekt、浏览器测试
-./gradlew :ktjs-logic-flow:jsBrowserTest     # 只跑 wrapper 的浏览器测试
-./gradlew :docs:docusaurusStart     # 文档开发服务器
-./gradlew pagesSite                 # 文档在 /，演示在 /demo/，Dokka 在 /api/
-```
+Building this repository, running the tests and refreshing the lock file are covered in
+[Development quick start](../development/quick-start.md).

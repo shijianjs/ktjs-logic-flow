@@ -93,5 +93,5 @@ This repository is MIT. The wrapped package is **Apache-2.0**, which is a differ
 
 `@logicflow/core` is npm-installed unchanged, so you receive it under its own terms; the notice above
 is reproduced here to keep it alongside this wrapper. See
-[docs/guide/license](https://shijianjs.github.io/ktjs-logic-flow/guide/license) for what that means in
+[docs/user-guide/license](https://shijianjs.github.io/ktjs-logic-flow/user-guide/license) for what that means in
 practice.
