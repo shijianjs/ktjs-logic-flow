@@ -92,12 +92,13 @@ external 函数按参数区分即可，但第二个重载的第三个参数在 K
 `extension` 都是上游实现的一部分，包装它们等于把实现细节写成契约。需要这些能力时，都有对应的
 公开入口（`undo`/`redo`、`keyboard` 选项、`plugins` 选项）。理由逐条记在 `coverage.md`。
 
-## 11. 静态成员暂不声明
+## 11. 静态成员通过类值上的 shim 暴露
 
-`LogicFlow.use` / `addThemeMode` / `removeThemeMode` / `clearThemeMode` / `extensions` 是类上的静态
-成员，而外部的 `LogicFlowModule` 只暴露了类本身，取静态成员需要再写一层 `@JsName` 属性访问。
-当前版本的用途（注册全局扩展、注册主题模式）都能由构造选项 `plugins` 与 `themeMode` 覆盖，
-因此留作待完成，而不是给一个只在一处可用的半成品入口。
+`LogicFlow.use` / `addThemeMode` / `removeThemeMode` / `clearThemeMode` / `extensions` 是 `LogicFlow`
+类上的静态成员，不是 `@logicflow/core` 的具名导出。因此 `LogicFlowModule` 只暴露 `LogicFlowClass`，
+所有静态入口经 `(cls) => cls.use(...)`、`(cls) => cls.extensions` 这类 typed shim 取用；`extensions`
+返回 `JsMap<String, JsAny>`。注意上游的 `clearThemeMode()` 会把内置主题模式重置为 `{}`，浏览器测试
+不应调用它，否则会污染同一页面里的其它编辑器。
 
 ## 12. `width` / `height` 声明为可空 `Double?`
 
@@ -132,3 +133,19 @@ LogicFlow 依赖容器的实际尺寸计算网格与视口，测试里每个容�
 演示页把状态写在 `.view` 的 `data-nodes` / `data-edges` / `data-select` / `data-event` 上，e2e 断言
 这些属性和 `[data-role=json]` 的内容，而不是去解析 LogicFlow 内部的 SVG 结构 —— 内部类名是上游
 实现细节，改一次版本就会碎。
+
+## 18. `@logicflow/extension` 单独成模块
+
+`@logicflow/extension` 2.3.1 的 peer 依赖是 `@logicflow/core: ^2.2.5`，与核心包版本吻合，因此新增
+`ktjs-logic-flow-extension` 模块（`2.3.1-kt.1`）绑定它，而不把两个 npm 包塞进同一个发布坐标。
+`lib/index.js` 用 `__exportStar` 重新导出全部插件类，所以仍按命名空间绑成 external object，逐个用
+`@JsName` 取构造函数；`LogicFlowPluginConstructors` 给出可直接传入 `LogicFlowOptions.plugins` 的
+类型化入口，而 `create*Extension` 用 `ExtensionProps` 直接构造插件实例。真正以 `default` 导出的
+`TurboAdapter` 不在具名导出里，故不列入。
+
+## 19. 主题结构完整建模
+
+`LogicFlow.Theme` 的几十个子记录（`CommonTheme`、`TextTheme`、`NodeTextTheme`、`EdgeTextTheme`、
+`ArrowTheme`、`AnchorTheme`、`EdgeAnimation`、`OutlineTheme` 等）在 `core/Theme.kt` 中全部声明，
+`LogicFlowOptions.style`、`setTheme`、`getTheme` 与 `addLogicFlowThemeMode` 都改用 `LogicFlowTheme`。
+构造主题用 `unsafeJso` builder，未设置的字段保持缺失，合并行为与上游一致。

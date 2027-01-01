@@ -16,8 +16,9 @@ title: 简介
 | 模块 | Gradle 坐标 | 上游 |
 | --- | --- | --- |
 | `ktjs-logic-flow` | `io.github.shijianjs:ktjs-logic-flow` | `@logicflow/core` 2.2.5 |
+| `ktjs-logic-flow-extension` | `io.github.shijianjs:ktjs-logic-flow-extension` | `@logicflow/extension` 2.3.1 |
 
-一个 npm 包、一个 Gradle 模块、一个 Kotlin 包（`io.github.shijianjs.ktjs.logicflow`），选项、数据类型与事件名放在 `core` 子包。
+一个 npm 包对应一个 Gradle 模块：`io.github.shijianjs.ktjs.logicflow` 的选项、数据类型、主题与事件名放在 `core` 子包，官方插件集合放在 `io.github.shijianjs.ktjs.logicflow.extension`。
 
 ```mermaid
 flowchart TB
@@ -35,7 +36,7 @@ flowchart TB
 
 ## 许可证
 
-wrapper 自身是 MIT。上游 `@logicflow/core` 的许可证与 wrapper 不同，商用前请读
+wrapper 自身是 MIT。上游 `@logicflow/core` 与 `@logicflow/extension` 都是 Apache-2.0，商用前请读
 [许可证说明](license.md)。
 
 ## 接下来

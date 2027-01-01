@@ -17,8 +17,11 @@ The wrapper covers the `LogicFlow` class of `@logicflow/core` 2.2: the construct
 | Module | Gradle artifact | Upstream |
 | --- | --- | --- |
 | `ktjs-logic-flow` | `io.github.shijianjs:ktjs-logic-flow` | `@logicflow/core` 2.2.5 |
+| `ktjs-logic-flow-extension` | `io.github.shijianjs:ktjs-logic-flow-extension` | `@logicflow/extension` 2.3.1 |
 
-One npm package, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.logicflow`) with a `core` sub-package for the options, the data types and the event names.
+One Gradle module per npm package: `io.github.shijianjs.ktjs.logicflow` with a `core` sub-package for
+the options, data types, theme and event names, and `io.github.shijianjs.ktjs.logicflow.extension`
+for the official plugin collection.
 
 ```mermaid
 flowchart TB
@@ -37,8 +40,8 @@ rendering, and the wrapper only decides what you are allowed to ask it.
 
 ## License
 
-The wrapper itself is MIT. The upstream `@logicflow/core` license differs from it — read the
-[license notes](license.md) before shipping it commercially.
+The wrapper itself is MIT. Both upstream packages (`@logicflow/core` and `@logicflow/extension`) are
+Apache-2.0 — read the [license notes](license.md) before shipping it commercially.
 
 ## Where to go next
 

@@ -34,7 +34,7 @@ external interface LogicFlowOptions {
     var keyboard: LogicFlowKeyboard?
 
     /** Theme overrides, merged over the default theme. */
-    var style: JsAny?
+    var style: LogicFlowTheme?
 
     /** The edge type a drag produces: `"line"`, `"polyline"`, `"bezier"`. */
     var edgeType: String?
@@ -82,7 +82,7 @@ external interface LogicFlowOptions {
     var guards: JsAny?
 
     /** Whether elements overlap each other, or keep to the grid. */
-    var overlapMode: Double?
+    var overlapMode: OverlapMode?
 
     /** Plugins to install on creation, each an `ExtensionConstructor` or an `ExtensionDefinition`. */
     var plugins: Array<kotlin.js.JsAny>?

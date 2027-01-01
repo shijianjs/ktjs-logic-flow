@@ -6,17 +6,24 @@
  */
 package io.github.shijianjs.ktjs.logicflow
 
+import io.github.shijianjs.ktjs.logicflow.core.ClientPosition
 import io.github.shijianjs.ktjs.logicflow.core.EditConfig
 import io.github.shijianjs.ktjs.logicflow.core.EdgeConfig
 import io.github.shijianjs.ktjs.logicflow.core.EdgeData
+import io.github.shijianjs.ktjs.logicflow.core.EdgeFilter
+import io.github.shijianjs.ktjs.logicflow.core.FocusOnArgs
 import io.github.shijianjs.ktjs.logicflow.core.GraphConfigData
 import io.github.shijianjs.ktjs.logicflow.core.GraphData
 import io.github.shijianjs.ktjs.logicflow.core.LogicFlowEvent
 import io.github.shijianjs.ktjs.logicflow.core.LogicFlowOptions
+import io.github.shijianjs.ktjs.logicflow.core.LogicFlowTheme
 import io.github.shijianjs.ktjs.logicflow.core.NodeConfig
 import io.github.shijianjs.ktjs.logicflow.core.NodeData
+import io.github.shijianjs.ktjs.logicflow.core.OverlapMode
+import io.github.shijianjs.ktjs.logicflow.core.PointTuple
 import io.github.shijianjs.ktjs.logicflow.core.Position
 import io.github.shijianjs.ktjs.logicflow.core.TransformData
+import js.objects.Record
 import kotlin.js.JsAny
 import kotlin.js.definedExternally
 import kotlin.js.JsName
@@ -35,6 +42,13 @@ external object LogicFlowModule {
     @JsName("LogicFlow")
     val LogicFlowClass: JsAny
 }
+
+/** The global extension registry, upstream `LogicFlow.extensions` (`Map<string, ExtensionConfig>`). */
+val logicFlowExtensions: js.collections.JsMap<String, JsAny>
+    get() = extensionsImpl(LogicFlowModule.LogicFlowClass)
+
+private val extensionsImpl: (JsAny) -> js.collections.JsMap<String, JsAny> =
+    js("(cls) => cls.extensions")
 
 private val constructLogicFlow: (JsAny, LogicFlowOptions) -> LogicFlow =
     js("(cls, options) => new cls(options)")
@@ -63,6 +77,12 @@ external class LogicFlow {
 
     /** The graph model: nodes, edges and their lookup tables. */
     val graphModel: JsAny
+
+    /** Converts external data into LogicFlow's [GraphData] before rendering. */
+    var adapterIn: ((JsAny) -> GraphData)?
+
+    /** Converts LogicFlow's [GraphData] into an application format on `getGraphData()`. */
+    var adapterOut: ((GraphData, JsAny?) -> JsAny)?
 
     /** The canvas width, resolved at creation time. */
     val width: Double?
@@ -128,6 +148,18 @@ external class LogicFlow {
     /** Every node the given one flows into. */
     fun getNodeOutgoingNode(nodeId: String): Array<JsAny>
 
+    /** Creates a temporary node for drag previews; returns its model, or `null`. */
+    fun createFakeNode(nodeConfig: NodeConfig): JsAny?
+
+    /** Removes the temporary node created by [createFakeNode]. */
+    fun removeFakeNode()
+
+    /** Draws the snap line for a node being dragged. */
+    fun setNodeSnapLine(data: NodeData)
+
+    /** Removes the snap line drawn by [setNodeSnapLine]. */
+    fun removeNodeSnapLine()
+
     // ---------------------------------------------------------------------------------------
     // Edges
     // ---------------------------------------------------------------------------------------
@@ -144,8 +176,20 @@ external class LogicFlow {
     /** The model behind an edge. */
     fun getEdgeModelById(edgeId: String): JsAny?
 
+    /** Every edge matching [filter] (source and/or target node id). */
+    fun getEdgeModels(filter: EdgeFilter): Array<JsAny>
+
+    /** Changes an edge's id, generating one when [newId] is omitted. */
+    fun changeEdgeId(edgeId: String, newId: String? = definedExternally): String
+
+    /** Changes an edge's type (`"line"`, `"polyline"`, `"bezier"`). */
+    fun changeEdgeType(edgeId: String, type: String)
+
     /** Deletes an edge; returns whether it existed. */
     fun deleteEdge(edgeId: String): Boolean
+
+    /** Deletes every edge matching [filter] (source and/or target node id). */
+    fun deleteEdgeByNodeId(filter: EdgeFilter)
 
     /** Every edge attached to a node, incoming and outgoing. */
     fun getNodeEdges(nodeId: String): Array<JsAny>
@@ -180,6 +224,15 @@ external class LogicFlow {
 
     /** Moves an element to the top (`"top"`), the bottom, or an explicit z-index. */
     fun setElementZIndex(id: String, zIndex: JsAny)
+
+    /** Every node or edge inside the DOM rectangle from [leftTopPoint] to [rightBottomPoint]. */
+    fun getAreaElement(
+        leftTopPoint: PointTuple,
+        rightBottomPoint: PointTuple,
+        wholeEdge: Boolean? = definedExternally,
+        wholeNode: Boolean? = definedExternally,
+        ignoreHideElement: Boolean? = definedExternally,
+    ): Array<JsAny>
 
     /** Sets custom properties on an element, merging into what is there. */
     fun setProperties(id: String, properties: JsAny)
@@ -218,10 +271,10 @@ external class LogicFlow {
     // ---------------------------------------------------------------------------------------
 
     /** Applies a theme, optionally switching the theme mode first. */
-    fun setTheme(style: JsAny, themeMode: String? = definedExternally)
+    fun setTheme(style: LogicFlowTheme, themeMode: String? = definedExternally)
 
     /** The current theme. */
-    fun getTheme(): JsAny
+    fun getTheme(): LogicFlowTheme
 
     /** Centres the viewport on an element. */
     @JsName("focusOn")
@@ -231,6 +284,10 @@ external class LogicFlow {
     @JsName("focusOn")
     fun focusOnPoint(coordinate: Position)
 
+    /** Centres the viewport using the object form (`id` or `coordinate`). */
+    @JsName("focusOn")
+    fun focusOnArgs(args: FocusOnArgs)
+
     /** Resizes the canvas; both arguments default to the container's size. */
     fun resize(width: Double? = definedExternally, height: Double? = definedExternally)
 
@@ -238,7 +295,11 @@ external class LogicFlow {
     fun toFront(id: String)
 
     /** Converts a client (page) coordinate into the editor's own coordinate spaces. */
-    fun getPointByClient(x: Double, y: Double): JsAny
+    fun getPointByClient(x: Double, y: Double): ClientPosition
+
+    /** Converts a client (page) [Position] into the editor's own coordinate spaces. */
+    @JsName("getPointByClient")
+    fun getPointByClientPosition(point: Position): ClientPosition
 
     /** The graph data, after the configured adapter. */
     fun getGraphData(): JsAny
@@ -248,6 +309,9 @@ external class LogicFlow {
 
     /** Empties the canvas. */
     fun clearData()
+
+    /** Changes the element stacking mode. */
+    fun setOverlapMode(mode: OverlapMode)
 
     /** Renders raw graph data directly. */
     fun renderRawData(graphConfig: GraphConfigData)
@@ -323,3 +387,34 @@ fun logicFlowOf(options: LogicFlowOptions): LogicFlow = createLogicFlow(options)
 
 /** Casts an editor's opaque model (a node or an edge model) to the type you expect. */
 inline fun <reified T : JsAny> logicFlowModel(model: JsAny?): T? = model?.unsafeCast<T>()
+
+/**
+ * Registers a global extension on the `LogicFlow` class, upstream `LogicFlow.use`.
+ *
+ * The extension may be a constructor or an extension definition object; [props] are passed to its
+ * constructor.
+ */
+fun useLogicFlowExtension(extension: JsAny, props: Record<String, JsAny>? = null) =
+    useExtensionImpl(LogicFlowModule.LogicFlowClass, extension, props)
+
+/** Registers a named theme mode globally, upstream `LogicFlow.addThemeMode`. */
+fun addLogicFlowThemeMode(themeMode: String, style: LogicFlowTheme) =
+    addThemeModeImpl(LogicFlowModule.LogicFlowClass, themeMode, style)
+
+/** Removes a globally registered theme mode, upstream `LogicFlow.removeThemeMode`. */
+fun removeLogicFlowThemeMode(themeMode: String) =
+    removeThemeModeImpl(LogicFlowModule.LogicFlowClass, themeMode)
+
+/** Removes all globally registered theme modes, upstream `LogicFlow.clearThemeMode`. */
+fun clearLogicFlowThemeModes() = clearThemeModeImpl(LogicFlowModule.LogicFlowClass)
+
+private val useExtensionImpl: (JsAny, JsAny, Record<String, JsAny>?) -> Unit =
+    js("(cls, ext, props) => cls.use(ext, props === null ? undefined : props)")
+
+private val addThemeModeImpl: (JsAny, String, LogicFlowTheme) -> Unit =
+    js("(cls, mode, style) => cls.addThemeMode(mode, style)")
+
+private val removeThemeModeImpl: (JsAny, String) -> Unit =
+    js("(cls, mode) => cls.removeThemeMode(mode)")
+
+private val clearThemeModeImpl: (JsAny) -> Unit = js("(cls) => cls.clearThemeMode()")

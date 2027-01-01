@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@docusaurus/theme-mermaid": "3.10.2",
-    "@logicflow/core": "2.2.5"
+    "@logicflow/core": "2.2.5",
+    "@logicflow/extension": "2.3.1"
   }
 }

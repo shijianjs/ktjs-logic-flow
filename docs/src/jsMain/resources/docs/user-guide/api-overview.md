@@ -9,13 +9,14 @@ title: API overview
 
 | Package | Contents |
 | --- | --- |
-| `io.github.shijianjs.ktjs.logicflow` | `LogicFlow`, `createLogicFlow`, `logicFlowOf`, `logicFlowModel`, `LogicFlowModule` |
-| `…logicflow.core` | `LogicFlowOptions`, `logicFlowOptions`, `LogicFlowBackground`, `BackgroundConfig`, `LogicFlowGrid`, `GridConfig`, `LogicFlowMoveLock`, `LogicFlowKeyboard`, `LogicFlowAnimation`, `EditConfig`, `TransformData`, `GraphConfigData`, `GraphData`, `NodeConfig`, `NodeData`, `EdgeConfig`, `EdgeData`, `TextConfig`, `Position`, `RegisterConfig`, `LogicFlowEvent`, `LogicFlowEvents` |
+| `io.github.shijianjs.ktjs.logicflow` | `LogicFlow`, `createLogicFlow`, `logicFlowOf`, `logicFlowModel`, `LogicFlowModule`, `logicFlowExtensions`, `useLogicFlowExtension`, `addLogicFlowThemeMode`, `removeLogicFlowThemeMode`, `clearLogicFlowThemeModes` |
+| `…logicflow.core` | `LogicFlowOptions`, `logicFlowOptions`, `LogicFlowBackground`, `BackgroundConfig`, `LogicFlowGrid`, `GridConfig`, `LogicFlowMoveLock`, `LogicFlowKeyboard`, `LogicFlowAnimation`, `LogicFlowTheme`, `logicFlowTheme`, `LogicFlowThemeModes`, `EditConfig`, `TransformData`, `GraphConfigData`, `GraphData`, `NodeConfig`, `NodeData`, `EdgeConfig`, `EdgeData`, `TextConfig`, `Position`, `EdgeFilter`, `FocusOnArgs`, `ClientPosition`, `OverlapModes`, `RegisterConfig`, `LogicFlowEvent`, `LogicFlowEvents` |
+| `io.github.shijianjs.ktjs.logicflow.extension` (`ktjs-logic-flow-extension`) | `LogicFlowPluginConstructors`, `createControlExtension`, `createMenuExtension`, `createMiniMapExtension`, `createSelectionSelectExtension`, `createSnapshotExtension`, `createHighlightExtension`, `Control`, `Menu`, `MiniMap`, `SelectionSelect`, `Snapshot`, `Highlight`, option builders |
 
 ```mermaid
 flowchart LR
     CJS["@logicflow/core: CommonJS<br/>with both exports.default and exports.LogicFlow"] --> NS["the external object, reading LogicFlow by name"]
-    EXT["plugins from @logicflow/extension<br/>not wrapped here"] --> PLG["plugins / pluginsOptions: JsAny"]
+    EXT["@logicflow/extension: CommonJS<br/>LogicFlowPluginConstructors"] --> PLG["plugins / pluginsOptions"]
     NS --> INIT["createLogicFlow(logicFlowOptions { container; grid; … })"]
     PLG --> INIT
     INIT --> LF["a LogicFlow instance: render / on / getNodeModelById"]
@@ -45,9 +46,8 @@ flowchart LR
 
 | Member | Kotlin type | Why |
 | --- | --- | --- |
-| `LogicFlowOptions.style` | `JsAny?` | a deep partial theme, spread over the default theme |
 | `LogicFlowOptions.guards` | `JsAny?` | `{ beforeClone?, beforeDelete? }`, two veto hooks |
-| `LogicFlowOptions.plugins` | `Array<JsAny>` | each item is an `ExtensionConstructor` or an `ExtensionDefinition` from `@logicflow/extension` |
+| `LogicFlowOptions.plugins` | `Array<JsAny>?` | pass `LogicFlowPluginConstructors.*` from `ktjs-logic-flow-extension`, or a custom `ExtensionConstructor` |
 | `LogicFlowEvent.data` | `JsAny?` | the payload differs per event |
 | `getNodeModelById` / `getEdgeModelById` / `getModelById` | `JsAny?` | the model classes come from `@logicflow/core/lib/model`, one class per element type |
 

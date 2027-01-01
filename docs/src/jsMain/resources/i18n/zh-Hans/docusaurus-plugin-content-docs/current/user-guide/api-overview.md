@@ -9,13 +9,14 @@ title: API 概览
 
 | 包 | 内容 |
 | --- | --- |
-| `io.github.shijianjs.ktjs.logicflow` | `LogicFlow`、`createLogicFlow`、`logicFlowOf`、`logicFlowModel`、`LogicFlowModule` |
-| `…logicflow.core` | `LogicFlowOptions`、`logicFlowOptions`、`LogicFlowBackground`、`BackgroundConfig`、`LogicFlowGrid`、`GridConfig`、`LogicFlowMoveLock`、`LogicFlowKeyboard`、`LogicFlowAnimation`、`EditConfig`、`TransformData`、`GraphConfigData`、`GraphData`、`NodeConfig`、`NodeData`、`EdgeConfig`、`EdgeData`、`TextConfig`、`Position`、`RegisterConfig`、`LogicFlowEvent`、`LogicFlowEvents` |
+| `io.github.shijianjs.ktjs.logicflow` | `LogicFlow`、`createLogicFlow`、`logicFlowOf`、`logicFlowModel`、`LogicFlowModule`、`logicFlowExtensions`、`useLogicFlowExtension`、`addLogicFlowThemeMode`、`removeLogicFlowThemeMode`、`clearLogicFlowThemeModes` |
+| `…logicflow.core` | `LogicFlowOptions`、`logicFlowOptions`、`LogicFlowBackground`、`BackgroundConfig`、`LogicFlowGrid`、`GridConfig`、`LogicFlowMoveLock`、`LogicFlowKeyboard`、`LogicFlowAnimation`、`LogicFlowTheme`、`logicFlowTheme`、`LogicFlowThemeModes`、`EditConfig`、`TransformData`、`GraphConfigData`、`GraphData`、`NodeConfig`、`NodeData`、`EdgeConfig`、`EdgeData`、`TextConfig`、`Position`、`EdgeFilter`、`FocusOnArgs`、`ClientPosition`、`OverlapModes`、`RegisterConfig`、`LogicFlowEvent`、`LogicFlowEvents` |
+| `io.github.shijianjs.ktjs.logicflow.extension`（`ktjs-logic-flow-extension`） | `LogicFlowPluginConstructors`、`createControlExtension`、`createMenuExtension`、`createMiniMapExtension`、`createSelectionSelectExtension`、`createSnapshotExtension`、`createHighlightExtension`、`Control`、`Menu`、`MiniMap`、`SelectionSelect`、`Snapshot`、`Highlight` 及选项构造器 |
 
 ```mermaid
 flowchart LR
     CJS["@logicflow/core：CommonJS<br/>同时有 exports.default 与 exports.LogicFlow"] --> NS["外部对象，按名字取 LogicFlow 类"]
-    EXT["@logicflow/extension 的插件<br/>本仓库不封装"] --> PLG["plugins / pluginsOptions：JsAny"]
+    EXT["@logicflow/extension：CommonJS<br/>LogicFlowPluginConstructors"] --> PLG["plugins / pluginsOptions"]
     NS --> INIT["createLogicFlow(logicFlowOptions { container; grid; … })"]
     PLG --> INIT
     INIT --> LF["LogicFlow 实例：render / on / getNodeModelById"]
@@ -44,9 +45,8 @@ flowchart LR
 
 | 成员 | Kotlin 类型 | 原因 |
 | --- | --- | --- |
-| `LogicFlowOptions.style` | `JsAny?` | 深层 partial 主题，会铺在默认主题之上 |
 | `LogicFlowOptions.guards` | `JsAny?` | `{ beforeClone?, beforeDelete? }`，两个否决钩子 |
-| `LogicFlowOptions.plugins` | `Array<JsAny>` | 每项是 `@logicflow/extension` 的 `ExtensionConstructor` 或 `ExtensionDefinition` |
+| `LogicFlowOptions.plugins` | `Array<JsAny>?` | 传 `ktjs-logic-flow-extension` 的 `LogicFlowPluginConstructors.*`，或自定义 `ExtensionConstructor` |
 | `LogicFlowEvent.data` | `JsAny?` | 每个事件的负载各不相同 |
 | `getNodeModelById` / `getEdgeModelById` / `getModelById` | `JsAny?` | 模型类来自 `@logicflow/core/lib/model`，每种元素一个类 |
 
